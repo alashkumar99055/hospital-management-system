@@ -1,4 +1,5 @@
 // Hospital Management System Configuration
+
 window.HOSPITAL_CONFIG = {
-    apiBaseUrl: ''  // Leave empty for same-origin requests
+    apiBaseUrl: "https://hospital-management-system-backend-rxdh.onrender.com"
 };
