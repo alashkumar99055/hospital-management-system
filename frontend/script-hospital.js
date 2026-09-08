@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('logoutSettingsBtn')?.addEventListener('click', handleLogout);
 
     // Confirm delete
-    $('confirmDeleteBtn').addEventListener('click', confirmDelete);
+    $('confirmDeleteBtn')?.addEventListener('click', confirmDelete);
 
     // Theme on load
     const savedTheme = getSetting('theme', 'light');
@@ -299,6 +299,10 @@ function editPatient(id) {
 }
 
 function deletePatient(id, name) {
+    if (!id) {
+        showToast('Unable to delete patient: missing patient ID', 'error');
+        return;
+    }
     pendingDeleteId = id;
     pendingDeleteType = 'patient';
     $('deleteConfirmMessage').textContent = `Are you sure you want to delete patient "${escapeHtml(name)}"?`;
@@ -319,9 +323,16 @@ async function confirmDelete() {
         });
 
         if (res.status === 401) { handleUnauthorized(); return; }
-        if (!res.ok) throw new Error(`Delete failed: ${res.status}`);
+        if (!res.ok) {
+            let details = '';
+            try {
+                const data = await res.json();
+                details = data.message || data.error || '';
+            } catch (e) { /* Response may not be JSON. */ }
+            throw new Error(details || `Delete failed: ${res.status}`);
+        }
 
-        showToast('Item deleted', 'success');
+        showToast(`${pendingDeleteType === 'patient' ? 'Patient' : pendingDeleteType === 'doctor' ? 'Doctor' : 'Appointment'} deleted`, 'success');
         $('confirmDeleteModal').style.display = 'none';
         
         if (pendingDeleteType === 'patient') await loadPatients();
