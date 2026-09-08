@@ -7,6 +7,12 @@
     <meta name="description" content="Hospital Management System — Comprehensive healthcare management solution.">
     <title>Hospital Management System</title>
 
+    <script>
+        if (!sessionStorage.getItem('hms-token')) {
+            window.location.replace('./login.html');
+        }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -370,3 +376,6 @@
                     required>
 
             </div
+
+    <script src="./config-hospital.js"></script>
+    <script src="./script-hospital.js"></script>

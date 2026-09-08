@@ -5,6 +5,11 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
+    if (sessionStorage.getItem("hms-token")) {
+        window.location.replace("./index.html");
+        return;
+    }
+
     const loginForm = document.getElementById("loginForm");
     const usernameInput = document.getElementById("username");
     const passwordInput = document.getElementById("password");
@@ -21,6 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // --------------------------------
 
     const API_BASE_URL =
+        (window.HOSPITAL_CONFIG || {}).apiBaseUrl ||
         window.API_BASE_URL ||
         window.BACKEND_URL ||
         "http://localhost:8080";
@@ -105,24 +111,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (response.ok) {
 
-                // Save login information
-                localStorage.setItem(
-                    "hms_username",
-                    username
-                );
-
-                localStorage.setItem(
-                    "loggedIn",
-                    "true"
-                );
-
-
-                if (data.token) {
-                    localStorage.setItem(
-                        "hms_token",
-                        data.token
-                    );
+                if (!data.token) {
+                    throw new Error("Login response did not include a session token.");
                 }
+
+                sessionStorage.setItem("hms-token", data.token);
+                sessionStorage.setItem("hms-username", data.username || username);
 
 
                 showMessage(

@@ -29,6 +29,9 @@ services:
           property: host
     routes:
       - type: rewrite
+        source: /
+        destination: /login.html
+      - type: rewrite
         source: /*
         destination: /index.html
 
